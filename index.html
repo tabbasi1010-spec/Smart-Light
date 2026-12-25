@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Mall - Intelligent Lighting &amp; Electrical Simulator</title>
+    <style>
+        :root {
+          --bg-dark: #0c1022;
+          --header-bg: #141930;
+          --card-bg: #161c38;
+          --panel-bg: #0a0e1c;
+          --border: #5c4a9e;
+          --accent: #4be1ff;
+          --green: #5af5b4;
+          --warn: #ff465f;
+          --text: #ebf0ff;
+          --muted: #9baad2;
+        }
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        body {
+          font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+          background: radial-gradient(circle at top right, #1f1740, var(--bg-dark) 60%);
+          color: var(--text);
+          min-height: 100vh;
+          padding: 18px;
+          display: flex;
+          justify-content: center;
+        }
+
+        .app {
+          width: 100%;
+          max-width: 1240px;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        .header {
+          background: var(--header-bg);
+          border: 1px solid var(--border);
+          border-radius: 12px;
+          padding: 14px 20px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+
+        .header h1 {
+          color: var(--accent);
+          font-size: 1.45rem;
+        }
+
+        .header p {
+          color: var(--muted);
+          font-size: 0.9rem;
+        }
+
+        .tabs {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        .tab-btn {
+          background: var(--card-bg);
+          color: var(--muted);
+          border: 1px solid var(--border);
+          border-radius: 8px;
+          padding: 8px 14px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .tab-btn.active {
+          background: rgba(75, 225, 255, 0.14);
+          color: var(--accent);
+          border-color: var(--accent);
+        }
+
+        .tab-panel {
+          display: none;
+          flex-direction: column;
+          gap: 14px;
+        }
+
+        .tab-panel.active {
+          display: flex;
+        }
+
+        .central-bar {
+          background: var(--header-bg);
+          border: 1px solid var(--border);
+          border-radius: 12px;
+          padding: 10px 14px;
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+
+        .central-title {
+          color: var(--accent);
+          font-weight: 700;
+          font-size: 0.92rem;
+          margin-right: 4px;
+        }
+
+        .btn {
+          border: none;
+          border-radius: 8px;
+          padding: 8px 13px;
+          color: #fff;
+          font-weight: 600;
+          font-size: 0.85rem;
+          cursor: pointer;
+        }
+
+        .btn-on { background: #2e9e78; }
+        .btn-off { background: #6e445c; }
+        .btn-night { background: #3756a8; }
+        .btn-eco { background: #387d87; }
+        .btn-xmas { background: #ac3656; }
+        .btn-reset { background: #4b5270; }
+
+        .mall-grid {
+          display: grid;
+          grid-template-columns: 1fr 340px;
+          gap: 14px;
+        }
+
+        @media (max-width: 960px) {
+          .mall-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        .card {
+          background: var(--card-bg);
+          border: 1px solid var(--border);
+          border-radius: 12px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .card h2 {
+          color: var(--accent);
+          font-size: 1.02rem;
+          border-bottom: 1px solid rgba(92, 74, 158, 0.45);
+          padding-bottom: 6px;
+        }
+
+        #mall-svg {
+          width: 100%;
+          height: 500px;
+          border-radius: 10px;
+          background: linear-gradient(180deg, #090d1c, #160e2c);
+          display: block;
+        }
+
+        .control-row {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .row-between {
+          display: flex;
+          justify-content: space-between;
+          font-size: 0.85rem;
+          color: var(--muted);
+        }
+
+        .mono {
+          font-family: "Courier New", monospace;
+          color: var(--text);
+          font-weight: 700;
+        }
+
+        select, input[type="range"] {
+          width: 100%;
+          accent-color: var(--accent);
+        }
+
+        select {
+          background: var(--panel-bg);
+          color: var(--text);
+          border: 1px solid var(--border);
+          border-radius: 7px;
+          padding: 7px 9px;
+        }
+
+        .check-row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 0.9rem;
+          font-weight: 600;
+        }
+
+        .kpi-grid {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 10px;
+        }
+
+        @media (max-width: 900px) {
+          .kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+        }
+
+        .kpi {
+          background: var(--card-bg);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+        }
+
+        .kpi .label {
+          color: var(--muted);
+          font-size: 0.82rem;
+        }
+
+        .kpi .value {
+          color: var(--accent);
+          font-family: "Courier New", monospace;
+          font-size: 1.15rem;
+          font-weight: 700;
+          margin-top: 4px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 0.92rem;
+        }
+
+        th, td {
+          padding: 10px 12px;
+          border-bottom: 1px solid rgba(92, 74, 158, 0.3);
+          text-align: left;
+        }
+
+        th {
+          color: var(--accent);
+        }
+
+        .lab-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+        }
+
+        @media (max-width: 820px) {
+          .lab-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        #lab-svg {
+          width: 100%;
+          height: 310px;
+          border-radius: 10px;
+          background: linear-gradient(180deg, #0a0e1c, #16102a);
+          display: block;
+        }
+
+        .metric {
+          display: flex;
+          justify-content: space-between;
+          padding: 7px 10px;
+          border-radius: 7px;
+          background: rgba(10, 14, 28, 0.6);
+          font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="header">
+        <div>
+            <h1>Smart Mall</h1>
+            <p>Commercial Lighting, Christmas Tree Animation, Circuit Lab &amp; Energy Dashboard</p>
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="floor">Smart Mall Floor</button>
+            <button class="tab-btn" data-tab="lab">Electrical Lab</button>
+            <button class="tab-btn" data-tab="energy">Energy Dashboard</button>
+        </div>
+    </header>
+
+    <!-- TAB 1: FLOOR -->
+    <section id="tab-floor" class="tab-panel active">
+        <div class="central-bar">
+            <span class="central-title">Central Control:</span>
+            <button class="btn btn-on" id="btn-all-on">All Lights ON</button>
+            <button class="btn btn-off" id="btn-all-off">All Lights OFF</button>
+            <button class="btn btn-night" id="btn-night">Night Mode</button>
+            <button class="btn btn-eco" id="btn-eco">Energy Saving</button>
+            <button class="btn btn-xmas" id="btn-xmas">Christmas Mode</button>
+            <button class="btn btn-reset" id="btn-reset">Reset</button>
+        </div>
+
+        <div class="mall-grid">
+            <div class="card">
+                <svg id="mall-svg" viewBox="0 0 860 500" preserveAspectRatio="xMidYMid meet">
+                    <rect id="outdoor-aura" x="10" y="10" width="840" height="480" rx="22" fill="none" stroke="#b45aff" stroke-width="8" opacity="0.35" />
+                    <g id="zones-layer"></g>
+                    <g id="tree-layer"></g>
+                </svg>
+            </div>
+
+            <aside class="card">
+                <h2>Zone Lighting Control</h2>
+                <select id="zone-select"></select>
+                <label class="check-row"><input type="checkbox" id="zone-on" /> Zone Lights ON</label>
+
+                <div class="control-row">
+                    <div class="row-between"><span>Brightness</span><span class="mono" id="zone-bright-val">75%</span></div>
+                    <input type="range" id="zone-bright" min="0" max="100" value="75" />
+                </div>
+
+                <div class="control-row">
+                    <div class="row-between"><span>Lamp Count</span><span class="mono" id="zone-lamps-val">24</span></div>
+                    <input type="range" id="zone-lamps" min="1" max="120" value="24" />
+                </div>
+
+                <div class="control-row">
+                    <div class="row-between"><span>LED Color</span></div>
+                    <select id="zone-color"></select>
+                </div>
+
+                <div class="metric"><span>Active Lamps:</span><span class="mono" id="zone-active-val">0</span></div>
+                <div class="metric"><span>Zone Power:</span><span class="mono" id="zone-power-val">0.0 W</span></div>
+
+                <h2>Christmas Tree (Main Hall)</h2>
+                <label class="check-row"><input type="checkbox" id="tree-on" checked /> Christmas Tree ON</label>
+
+                <div class="control-row">
+                    <div class="row-between"><span>Tree Brightness</span><span class="mono" id="tree-bright-val">85%</span></div>
+                    <input type="range" id="tree-bright" min="0" max="100" value="85" />
+                </div>
+
+                <div class="control-row">
+                    <div class="row-between"><span>Bulb Count</span><span class="mono" id="tree-bulbs-val">24</span></div>
+                    <input type="range" id="tree-bulbs" min="8" max="60" value="24" />
+                </div>
+
+                <div class="control-row">
+                    <div class="row-between"><span>Primary Color</span></div>
+                    <select id="tree-color"></select>
+                </div>
+
+                <div class="control-row">
+                    <div class="row-between"><span>Animation Mode</span></div>
+                    <select id="tree-effect">
+                        <option value="STATIC">Static</option>
+                        <option value="BLINK">Blink</option>
+                        <option value="GRADIENT">Color Cycle</option>
+                        <option value="ALTERNATING">Alternating</option>
+                        <option value="WAVE" selected>Wave</option>
+                    </select>
+                </div>
+
+                <div class="metric"><span>Tree Load:</span><span class="mono" id="tree-stats-val">0 bulbs | 0.0 W</span></div>
+            </aside>
+        </div>
+    </section>
+
+    <!-- TAB 2: ELECTRICAL LAB -->
+    <section id="tab-lab" class="tab-panel">
+        <div class="card">
+            <svg id="lab-svg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                    <radialGradient id="labGlow" cx="50%" cy="50%" r="50%">
+                        <stop id="labGlow0" offset="0%" stop-color="#ff3c50" stop-opacity="0.9" />
+                        <stop id="labGlow1" offset="100%" stop-color="#ff3c50" stop-opacity="0" />
+                    </radialGradient>
+                </defs>
+                <rect id="lab-wire" x="120" y="60" width="560" height="180" fill="none" stroke="#4be1ff" stroke-width="3" />
+                <text x="132" y="48" fill="#78f0be" font-size="13" font-weight="bold">+ (Vs)</text>
+                <text x="132" y="262" fill="#a5b2d7" font-size="13" font-weight="bold">- (GND)</text>
+                <rect x="96" y="118" width="48" height="64" rx="10" fill="#0a0e1c" />
+                <line id="lab-bat-pos" x1="102" y1="139" x2="138" y2="139" stroke="#4be1ff" stroke-width="3" />
+                <line id="lab-bat-neg" x1="110" y1="161" x2="130" y2="161" stroke="#4be1ff" stroke-width="5" />
+                <text id="lab-bat-txt" x="88" y="155" text-anchor="end" fill="#fff" font-size="13" font-weight="bold">5.0 V</text>
+                <rect x="245" y="47" width="110" height="26" fill="#0a0e1c" />
+                <polyline points="245,60 254,48 272,72 291,48 309,72 327,48 346,72 355,60" fill="none" stroke="#ffc45c" stroke-width="3" />
+                <text id="lab-res-txt" x="300" y="38" text-anchor="middle" fill="#ffd782" font-size="13" font-weight="bold">1.00 kOhm</text>
+                <circle id="lab-glow-circle" cx="680" cy="150" r="38" fill="url(#labGlow)" />
+                <polygon id="lab-led-body" points="662,132 698,150 662,168" fill="#ff3c50" stroke="#fff" stroke-width="2" />
+                <line x1="698" y1="132" x2="698" y2="168" stroke="#fff" stroke-width="2.5" />
+                <text id="lab-badge" x="712" y="155" fill="#d2e1ff" font-size="13" font-weight="bold">LED ON</text>
+            </svg>
+        </div>
+
+        <div class="lab-grid">
+            <div class="card">
+                <h2>Circuit Lab Controls</h2>
+                <div class="control-row">
+                    <div class="row-between"><span>Source Voltage (0-12V)</span><span class="mono" id="lab-v-val">5.0 V</span></div>
+                    <input type="range" id="lab-v" min="0" max="12" step="0.1" value="5" />
+                </div>
+                <div class="control-row">
+                    <div class="row-between"><span>Resistance (100-10000 Ohm)</span><span class="mono" id="lab-r-val">1000 Ohm</span></div>
+                    <input type="range" id="lab-r" min="100" max="10000" step="10" value="1000" />
+                </div>
+                <div class="control-row">
+                    <div class="row-between"><span>Branch / Lamp Count</span><span class="mono" id="lab-n-val">2</span></div>
+                    <input type="range" id="lab-n" min="1" max="6" value="2" />
+                </div>
+                <select id="lab-topo">
+                    <option value="SERIES">Series</option>
+                    <option value="PARALLEL">Parallel</option>
+                </select>
+                <select id="lab-color"></select>
+            </div>
+
+            <div class="card">
+                <h2>Ohm's Law &amp; Topology Analysis</h2>
+                <div class="metric"><span>Equivalent Resistance (Req):</span><span class="mono" id="lab-req">-</span></div>
+                <div class="metric"><span>Total Current (I):</span><span class="mono" id="lab-i">-</span></div>
+                <div class="metric"><span>Electric Power (P = V * I):</span><span class="mono" id="lab-p">-</span></div>
+                <div class="metric"><span>Voltage Drops:</span><span class="mono" id="lab-drops">-</span></div>
+                <div class="metric"><span>Energy Rate:</span><span class="mono" id="lab-kwh">-</span></div>
+                <div class="metric"><span>Circuit Status:</span><span class="mono" id="lab-status">-</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 3: ENERGY DASHBOARD -->
+    <section id="tab-energy" class="tab-panel">
+        <div class="kpi-grid">
+            <div class="kpi"><div class="label">Total Lamps</div><div class="value" id="kpi-total">0</div></div>
+            <div class="kpi"><div class="label">Active Lamps</div><div class="value" id="kpi-active">0</div></div>
+            <div class="kpi"><div class="label">Total Power</div><div class="value" id="kpi-power">0.0 W</div></div>
+            <div class="kpi"><div class="label">Energy Used</div><div class="value" id="kpi-energy">0.0000 kWh</div></div>
+            <div class="kpi"><div class="label">Est. Cost</div><div class="value" id="kpi-cost">$0.000</div></div>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                <tr><th>Zone</th><th>Power (W)</th><th>Share (%)</th></tr>
+                </thead>
+                <tbody id="energy-table-body"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <div class="row-between">
+                <span>Electricity Tariff</span>
+                <span class="mono" id="tariff-val">$0.18 / kWh</span>
+            </div>
+            <input type="range" id="tariff-slider" min="5" max="100" value="18" />
+        </div>
+    </section>
+</div>
+
+<script>
+    const COLORS = {
+      RED: { name: "Red", hex: "#ff3c50", vf: 2.0 },
+      BLUE: { name: "Blue", hex: "#3c8cff", vf: 3.0 },
+      GREEN: { name: "Green", hex: "#32ff8c", vf: 2.2 },
+      YELLOW: { name: "Yellow", hex: "#ffd73c", vf: 2.1 },
+      PURPLE: { name: "Purple", hex: "#b45aff", vf: 3.0 }
+    };
+
+    const ZONE_LAYOUT = [
+      { id: "OUTDOOR_LIGHTING", name: "Outdoor Lighting", x: 24, y: 18, w: 812, h: 90 },
+      { id: "CLOTHING_STORE", name: "Clothing Store", x: 24, y: 122, w: 256, h: 112 },
+      { id: "CAFE", name: "Cafe", x: 24, y: 244, w: 256, h: 112 },
+      { id: "MAIN_HALL", name: "Main Hall", x: 294, y: 122, w: 272, h: 234 },
+      { id: "RESTAURANT", name: "Restaurant", x: 580, y: 122, w: 256, h: 112 },
+      { id: "CHRISTMAS_DECOR", name: "Christmas Decor", x: 580, y: 244, w: 256, h: 112 },
+      { id: "PARKING", name: "Parking", x: 24, y: 370, w: 812, h: 108 }
+    ];
+
+    let zones = [];
+    let selectedZoneId = "MAIN_HALL";
+    let tree = {
+      enabled: true,
+      brightness: 85,
+      bulbs: 24,
+      color: "RED",
+      effect: "WAVE",
+      tick: 0,
+      powerPerBulb: 0.25
+    };
+    let cumulativeKwh = 0;
+    let tariff = 0.18;
+
+    function resetDefaults() {
+      zones = [
+        { id: "CLOTHING_STORE", name: "Clothing Store", on: true, brightness: 75, lamps: 24, color: "YELLOW", power: 4.5 },
+        { id: "CAFE", name: "Cafe", on: true, brightness: 75, lamps: 14, color: "YELLOW", power: 3.8 },
+        { id: "RESTAURANT", name: "Restaurant", on: true, brightness: 75, lamps: 20, color: "RED", power: 4.2 },
+        { id: "MAIN_HALL", name: "Main Hall", on: true, brightness: 75, lamps: 32, color: "BLUE", power: 6.0 },
+        { id: "PARKING", name: "Parking", on: true, brightness: 75, lamps: 28, color: "GREEN", power: 5.0 },
+        { id: "OUTDOOR_LIGHTING", name: "Outdoor Lighting", on: true, brightness: 75, lamps: 22, color: "PURPLE", power: 5.5 },
+        { id: "CHRISTMAS_DECOR", name: "Christmas Decor", on: true, brightness: 75, lamps: 16, color: "RED", power: 2.2 }
+      ];
+      selectedZoneId = "MAIN_HALL";
+      tree = { enabled: true, brightness: 85, bulbs: 24, color: "RED", effect: "WAVE", tick: tree.tick, powerPerBulb: 0.25 };
+      tariff = 0.18;
+      document.getElementById("tariff-slider").value = 18;
+      syncControls();
+      renderAll();
+    }
+
+    function zonePower(z) {
+      if (!z.on || z.brightness <= 0) return 0;
+      return z.lamps * z.power * (z.brightness / 100);
+    }
+
+    function isBulbLit(i) {
+      if (!tree.enabled || tree.brightness <= 0) return false;
+      if (tree.effect === "STATIC" || tree.effect === "GRADIENT") return true;
+      if (tree.effect === "BLINK") return Math.floor(tree.tick / 3) % 2 === 0;
+      if (tree.effect === "ALTERNATING") return (i + Math.floor(tree.tick / 3)) % 2 === 0;
+      return ((i + tree.tick) % 4) < 2;
+    }
+
+    function bulbColor(i) {
+      if (!isBulbLit(i)) return "#23342e";
+      const palette = ["#ff3c50", "#32ff8c", "#3c8cff", "#ffd73c", "#b45aff"];
+      if (tree.effect === "GRADIENT") return palette[(i + Math.floor(tree.tick / 2)) % palette.length];
+      if (tree.effect === "ALTERNATING" || tree.effect === "WAVE") {
+        return i % 3 === 0 ? COLORS[tree.color].hex : palette[(i + 1) % palette.length];
+      }
+      return COLORS[tree.color].hex;
+    }
+
+    function treePower() {
+      let active = 0;
+      for (let i = 0; i < tree.bulbs; i++) if (isBulbLit(i)) active++;
+      return { active, watts: active * tree.powerPerBulb * (tree.brightness / 100) };
+    }
+
+    function populateColorSelects() {
+      const ids = ["zone-color", "tree-color", "lab-color"];
+      ids.forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = "";
+        Object.entries(COLORS).forEach(([k, v]) => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = v.name;
+          sel.appendChild(opt);
+        });
+      });
+
+      const zoneSel = document.getElementById("zone-select");
+      zoneSel.innerHTML = "";
+      ZONE_LAYOUT.forEach(z => {
+        const opt = document.createElement("option");
+        opt.value = z.id;
+        opt.textContent = z.name;
+        zoneSel.appendChild(opt);
+      });
+    }
+
+    function syncControls() {
+      const z = zones.find(item => item.id === selectedZoneId);
+      document.getElementById("zone-select").value = z.id;
+      document.getElementById("zone-on").checked = z.on;
+      document.getElementById("zone-bright").value = z.brightness;
+      document.getElementById("zone-bright-val").textContent = z.brightness + "%";
+      document.getElementById("zone-lamps").value = z.lamps;
+      document.getElementById("zone-lamps-val").textContent = z.lamps;
+      document.getElementById("zone-color").value = z.color;
+      document.getElementById("zone-active-val").textContent = (z.on && z.brightness > 0 ? z.lamps : 0) + " / " + z.lamps;
+      document.getElementById("zone-power-val").textContent = zonePower(z).toFixed(1) + " W";
+
+      document.getElementById("tree-on").checked = tree.enabled;
+      document.getElementById("tree-bright").value = tree.brightness;
+      document.getElementById("tree-bright-val").textContent = tree.brightness + "%";
+      document.getElementById("tree-bulbs").value = tree.bulbs;
+      document.getElementById("tree-bulbs-val").textContent = tree.bulbs;
+      document.getElementById("tree-color").value = tree.color;
+      document.getElementById("tree-effect").value = tree.effect;
+      const tp = treePower();
+      document.getElementById("tree-stats-val").textContent = `${tp.active} bulbs | ${tp.watts.toFixed(1)} W`;
+    }
+
+    function renderMall() {
+      const layer = document.getElementById("zones-layer");
+      layer.innerHTML = "";
+
+      const outdoor = zones.find(z => z.id === "OUTDOOR_LIGHTING");
+      const aura = document.getElementById("outdoor-aura");
+      aura.setAttribute("stroke", COLORS[outdoor.color].hex);
+      aura.setAttribute("opacity", outdoor.on && outdoor.brightness > 0 ? (0.15 + outdoor.brightness * 0.005).toFixed(2) : "0");
+
+      ZONE_LAYOUT.forEach(box => {
+        const z = zones.find(item => item.id === box.id);
+        const selected = z.id === selectedZoneId;
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.style.cursor = "pointer";
+        g.addEventListener("click", () => {
+          selectedZoneId = z.id;
+          syncControls();
+          renderMall();
+        });
+
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", box.x);
+        rect.setAttribute("y", box.y);
+        rect.setAttribute("width", box.w);
+        rect.setAttribute("height", box.h);
+        rect.setAttribute("rx", 12);
+        rect.setAttribute("fill", z.on && z.brightness > 0 ? COLORS[z.color].hex : "#121830");
+        rect.setAttribute("fill-opacity", z.on && z.brightness > 0 ? (0.08 + z.brightness * 0.0028).toFixed(2) : "0.75");
+        rect.setAttribute("stroke", selected ? "#4be1ff" : "#52448c");
+        rect.setAttribute("stroke-width", selected ? "2.6" : "1.4");
+        g.appendChild(rect);
+
+        const title = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        title.setAttribute("x", box.x + 14);
+        title.setAttribute("y", box.y + 24);
+        title.setAttribute("fill", selected ? "#4be1ff" : "#ffffff");
+        title.setAttribute("font-size", "14");
+        title.setAttribute("font-weight", "bold");
+        title.textContent = box.name;
+        g.appendChild(title);
+
+        const sub = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        sub.setAttribute("x", box.x + 14);
+        sub.setAttribute("y", box.y + 44);
+        sub.setAttribute("fill", "#c3d0f0");
+        sub.setAttribute("font-size", "12");
+        sub.textContent = z.on ? `ON | ${z.brightness}% | ${zonePower(z).toFixed(1)}W` : "OFF | 0.0W";
+        g.appendChild(sub);
+
+        layer.appendChild(g);
+      });
+
+      // Christmas Tree in Main Hall
+      const treeLayer = document.getElementById("tree-layer");
+      treeLayer.innerHTML = "";
+      const cx = 430, baseY = 336, topY = 178;
+
+      const trunk = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      trunk.setAttribute("x", cx - 9);
+      trunk.setAttribute("y", baseY - 12);
+      trunk.setAttribute("width", 18);
+      trunk.setAttribute("height", 18);
+      trunk.setAttribute("fill", "#5c3a24");
+      treeLayer.appendChild(trunk);
+
+      const tiers = [
+        `${cx},${topY} ${cx - 34},${topY + 56} ${cx + 34},${topY + 56}`,
+        `${cx},${topY + 34} ${cx - 54},${topY + 102} ${cx + 54},${topY + 102}`,
+        `${cx},${topY + 68} ${cx - 76},${baseY - 10} ${cx + 76},${baseY - 10}`
+      ];
+      tiers.forEach(pts => {
+        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        poly.setAttribute("points", pts);
+        poly.setAttribute("fill", "#10442e");
+        poly.setAttribute("stroke", "#32af73");
+        poly.setAttribute("stroke-width", "1.5");
+        treeLayer.appendChild(poly);
+      });
+
+      const star = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      star.setAttribute("cx", cx);
+      star.setAttribute("cy", topY);
+      star.setAttribute("r", tree.enabled ? 8 : 5);
+      star.setAttribute("fill", "#ffe65a");
+      treeLayer.appendChild(star);
+
+      for (let i = 0; i < tree.bulbs; i++) {
+        const ratio = i / Math.max(1, tree.bulbs - 1);
+        const by = topY + 18 + ratio * 124;
+        const spread = (14 + ratio * 52) * Math.sin(i * 1.9 + 0.6);
+        const bx = cx + spread;
+        const c = bulbColor(i);
+
+        if (isBulbLit(i)) {
+          const glow = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          glow.setAttribute("cx", bx);
+          glow.setAttribute("cy", by);
+          glow.setAttribute("r", 8);
+          glow.setAttribute("fill", c);
+          glow.setAttribute("opacity", "0.35");
+          treeLayer.appendChild(glow);
+        }
+        const bulb = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        bulb.setAttribute("cx", bx);
+        bulb.setAttribute("cy", by);
+        bulb.setAttribute("r", 3.8);
+        bulb.setAttribute("fill", c);
+        treeLayer.appendChild(bulb);
+      }
+    }
+
+    function renderEnergy() {
+      const tp = treePower();
+      let totalLamps = tree.bulbs;
+      let activeLamps = tp.active;
+      let totalWatts = tp.watts;
+
+      const tbody = document.getElementById("energy-table-body");
+      tbody.innerHTML = "";
+
+      const rows = zones.map(z => {
+        totalLamps += z.lamps;
+        const active = z.on && z.brightness > 0 ? z.lamps : 0;
+        activeLamps += active;
+        const w = zonePower(z);
+        totalWatts += w;
+        return { name: z.name, w };
+      });
+
+      const denom = Math.max(0.0001, totalWatts);
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${r.name}</td><td class="mono">${r.w.toFixed(2)} W</td><td class="mono">${((r.w / denom) * 100).toFixed(1)}%</td>`;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("kpi-total").textContent = totalLamps;
+      document.getElementById("kpi-active").textContent = activeLamps;
+      document.getElementById("kpi-power").textContent = totalWatts.toFixed(1) + " W";
+      document.getElementById("kpi-energy").textContent = cumulativeKwh.toFixed(4) + " kWh";
+      document.getElementById("kpi-cost").textContent = "$" + (cumulativeKwh * tariff).toFixed(3);
+      document.getElementById("tariff-val").textContent = `$${tariff.toFixed(2)} / kWh`;
+    }
+
+    function renderLab() {
+      const vs = parseFloat(document.getElementById("lab-v").value);
+      const r = parseFloat(document.getElementById("lab-r").value);
+      const n = parseInt(document.getElementById("lab-n").value, 10);
+      const parallel = document.getElementById("lab-topo").value === "PARALLEL";
+      const led = COLORS[document.getElementById("lab-color").value];
+
+      document.getElementById("lab-v-val").textContent = vs.toFixed(1) + " V";
+      document.getElementById("lab-r-val").textContent = r.toFixed(0) + " Ohm";
+      document.getElementById("lab-n-val").textContent = n;
+      document.getElementById("lab-bat-txt").textContent = vs.toFixed(1) + " V";
+      document.getElementById("lab-res-txt").textContent = r >= 1000 ? (r / 1000).toFixed(2) + " kOhm" : r.toFixed(0) + " Ohm";
+
+      const rEq = parallel ? r / n : r * n;
+      let totalI = 0, rDrop = 0, ledDrop = 0;
+      if (parallel) {
+        const bi = vs > led.vf && r > 0 ? (vs - led.vf) / r : 0;
+        totalI = bi * n;
+        rDrop = bi * r;
+        ledDrop = bi > 0 ? led.vf : 0;
+      } else {
+        const totalVf = led.vf * n;
+        if (vs > totalVf && rEq > 0) {
+          totalI = (vs - totalVf) / rEq;
+          rDrop = totalI * rEq;
+          ledDrop = led.vf;
+        }
+      }
+
+      const power = vs * totalI;
+      const kwhRate = power / 1000;
+      const overload = totalI > 0.02 * (parallel ? n : 1);
+
+      document.getElementById("lab-req").textContent = rEq.toFixed(1) + " Ohm";
+      document.getElementById("lab-i").textContent = `${totalI.toFixed(4)} A (${(totalI * 1000).toFixed(2)} mA)`;
+      document.getElementById("lab-p").textContent = power.toFixed(3) + " W";
+      document.getElementById("lab-drops").textContent = `Vr: ${rDrop.toFixed(2)} V | Vf: ${ledDrop.toFixed(1)} V`;
+      document.getElementById("lab-kwh").textContent = kwhRate.toFixed(5) + " kWh/h";
+
+      const statusEl = document.getElementById("lab-status");
+      if (overload) {
+        statusEl.textContent = "OVERLOAD WARNING!";
+        statusEl.style.color = "#ff5f78";
+      } else if (totalI <= 0) {
+        statusEl.textContent = "OFF (Vs <= Vf)";
+        statusEl.style.color = "#9baad2";
+      } else {
+        statusEl.textContent = "SAFE OPERATION";
+        statusEl.style.color = "#5af5b4";
+      }
+
+      const wireColor = overload ? "#ff465f" : totalI <= 0 ? "#6e7da5" : "#4be1ff";
+      document.getElementById("lab-wire").setAttribute("stroke", wireColor);
+      document.getElementById("lab-bat-pos").setAttribute("stroke", wireColor);
+      document.getElementById("lab-bat-neg").setAttribute("stroke", wireColor);
+      document.getElementById("lab-led-body").setAttribute("fill", totalI <= 0 ? "#373e52" : led.hex);
+      document.getElementById("lab-glow-circle").setAttribute("r", totalI <= 0 ? 0 : Math.min(72, 26 + totalI * 900));
+      document.getElementById("labGlow0").setAttribute("stop-color", overload ? "#ff324b" : led.hex);
+      document.getElementById("labGlow1").setAttribute("stop-color", overload ? "#ff324b" : led.hex);
+      document.getElementById("lab-badge").textContent = overload ? "OVERCURRENT!" : totalI <= 0 ? "LED OFF" : "LED ON";
+    }
+
+    function renderAll() {
+      renderMall();
+      renderEnergy();
+      renderLab();
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Central controls
+    document.getElementById("btn-all-on").onclick = () => {
+      zones.forEach(z => { z.on = true; if (z.brightness < 50) z.brightness = 85; });
+      tree.enabled = true; if (tree.brightness < 50) tree.brightness = 85;
+      syncControls(); renderAll();
+    };
+    document.getElementById("btn-all-off").onclick = () => {
+      zones.forEach(z => z.on = false);
+      tree.enabled = false;
+      syncControls(); renderAll();
+    };
+    document.getElementById("btn-night").onclick = () => {
+      zones.forEach(z => {
+        if (z.id === "PARKING" || z.id === "OUTDOOR_LIGHTING") { z.on = true; z.brightness = 95; z.color = "BLUE"; }
+        else if (z.id === "MAIN_HALL" || z.id === "CHRISTMAS_DECOR") { z.on = true; z.brightness = 55; z.color = "PURPLE"; }
+        else if (z.id === "CAFE" || z.id === "RESTAURANT") { z.on = true; z.brightness = 45; z.color = "YELLOW"; }
+        else z.on = false;
+      });
+      tree.enabled = true; tree.brightness = 90; tree.effect = "GRADIENT";
+      syncControls(); renderAll();
+    };
+    document.getElementById("btn-eco").onclick = () => {
+      zones.forEach(z => { z.on = true; z.brightness = 35; });
+      tree.enabled = true; tree.brightness = 30; tree.effect = "ALTERNATING";
+      syncControls(); renderAll();
+    };
+    document.getElementById("btn-xmas").onclick = () => {
+      zones.forEach(z => {
+        z.on = true; z.brightness = 80;
+        z.color = (z.id === "CHRISTMAS_DECOR" || z.id === "MAIN_HALL") ? "RED" : "GREEN";
+      });
+      tree.enabled = true; tree.brightness = 100; tree.effect = "WAVE";
+      syncControls(); renderAll();
+    };
+    document.getElementById("btn-reset").onclick = resetDefaults;
+
+    // Zone & Tree listeners
+    document.getElementById("zone-select").onchange = e => { selectedZoneId = e.target.value; syncControls(); renderMall(); };
+    document.getElementById("zone-on").onchange = e => { zones.find(z => z.id === selectedZoneId).on = e.target.checked; syncControls(); renderAll(); };
+    document.getElementById("zone-bright").oninput = e => { zones.find(z => z.id === selectedZoneId).brightness = +e.target.value; syncControls(); renderAll(); };
+    document.getElementById("zone-lamps").oninput = e => { zones.find(z => z.id === selectedZoneId).lamps = +e.target.value; syncControls(); renderAll(); };
+    document.getElementById("zone-color").onchange = e => { zones.find(z => z.id === selectedZoneId).color = e.target.value; syncControls(); renderAll(); };
+
+    document.getElementById("tree-on").onchange = e => { tree.enabled = e.target.checked; syncControls(); renderAll(); };
+    document.getElementById("tree-bright").oninput = e => { tree.brightness = +e.target.value; syncControls(); renderAll(); };
+    document.getElementById("tree-bulbs").oninput = e => { tree.bulbs = +e.target.value; syncControls(); renderAll(); };
+    document.getElementById("tree-color").onchange = e => { tree.color = e.target.value; syncControls(); renderAll(); };
+    document.getElementById("tree-effect").onchange = e => { tree.effect = e.target.value; syncControls(); renderAll(); };
+
+    // Lab & Tariff listeners
+    ["lab-v", "lab-r", "lab-n", "lab-topo", "lab-color"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderLab);
+      document.getElementById(id).addEventListener("change", renderLab);
+    });
+    document.getElementById("tariff-slider").oninput = e => {
+      tariff = +e.target.value / 100;
+      renderEnergy();
+    };
+
+    populateColorSelects();
+    resetDefaults();
+
+    setInterval(() => {
+      tree.tick = (tree.tick + 1) % 100000;
+      let watts = treePower().watts + zones.reduce((acc, z) => acc + zonePower(z), 0);
+      cumulativeKwh += (watts * (0.22 / 3600)) / 1000;
+      renderMall();
+      renderEnergy();
+      const z = zones.find(item => item.id === selectedZoneId);
+      const tp = treePower();
+      document.getElementById("tree-stats-val").textContent = `${tp.active} bulbs | ${tp.watts.toFixed(1)} W`;
+      document.getElementById("zone-power-val").textContent = zonePower(z).toFixed(1) + " W";
+    }, 220);
+</script>
+</body>
+</html>
